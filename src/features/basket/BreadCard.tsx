@@ -17,7 +17,7 @@ export default function BreadCard({ bread, locked }: { bread: Bread; locked: boo
           style={{ width: w, height: h }}
           aria-hidden="true"
         />
-        {locked && <span className="bread-card__lock" aria-label="Locked">🔒</span>}
+        {locked && <span className="bread-card__lock" aria-hidden="true">🔒</span>}
       </div>
       <div className="bread-card__name">{bread.name}</div>
       <div className="bread-card__meta">

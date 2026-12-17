@@ -21,6 +21,6 @@ Styling: the app shell is navy; Basket (cream) and Hunt pages must override the 
 
 ## 5 Basket + Premium tier (Giulia)
 
-- `src/pages/BasketPage.tsx` + `src/features/basket/` (BreadCard, basket.css): cream page, "N of 14 breads found", type chips (aria-pressed), grid of owned breads, mocked Trade button (shows "coming soon" note) and friend-offer banner (static, shown when Bloomer is owned), "Load demo basket" button (`seedDemoBasket`). Owned premium breads render locked when `isBreadLocked`; free users also see a "Premium doughs" upsell section of unowned premium breads. Locked cards link to `/premium`.
-- `src/pages/PremiumPage.tsx` + `src/features/premium/premium.css`: £3.99/mo, benefits list, "Start Premium" (calls `setPremium(true)`), cancel when on, plus an explicit "Toggle premium (demo)" row, and list of locked premium breads while free. No payment code.
-- Tests: `src/pages/BasketPage.test.tsx`. Assumptions: the Basket header counts owned breads out of `TOTAL_BREADS` (14), not 120; filters apply to the upsell section too.
+- Basket and Premium live in `src/pages/{Basket,Premium}Page.tsx` and `src/features/{basket,premium}/`. Basket always links to `/premium` ("Manage" when premium); the friend offer is data in `features/basket/friendOffer.ts`. Owned premium breads render locked while free; locked cards link to `/premium`.
+- Premium has one demo-labelled control: "Start Premium (demo)" / "Cancel Premium (demo)" toggling `isPremium`.
+- Assumptions: header counts owned breads out of `TOTAL_BREADS` (14), not 120; type filters also filter the upsell section.

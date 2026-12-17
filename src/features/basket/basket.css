@@ -30,3 +30,4 @@
 .basket-demo { margin-top: 16px; text-align: center; }
 .basket-demo .btn { background: transparent; border: 1px dashed var(--muted); color: var(--muted); font-size: 13px; }
 .basket-note { margin-top: 12px; text-align: center; font-size: 13px; color: var(--ink); }
+.premium-link { display: block; margin-top: 12px; padding: 10px 14px; border-radius: var(--radius); background: var(--cream-2); color: var(--ink); font-weight: 700; text-align: center; text-decoration: none; }

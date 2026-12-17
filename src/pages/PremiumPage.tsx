@@ -32,21 +32,16 @@ export default function PremiumPage() {
         <>
           <p className="premium-status" role="status">You are a Premium member</p>
           <button type="button" className="btn btn--ghost premium-cta" onClick={() => setPremium(false)}>
-            Cancel subscription (demo)
+            Cancel Premium (demo)
           </button>
         </>
       ) : (
         <button type="button" className="btn premium-cta" onClick={() => setPremium(true)}>
-          Start Premium: £3.99/mo
+          Start Premium (demo): £3.99/mo
         </button>
       )}
 
-      <div className="premium-demo">
-        <span>Demo mode: no real payment is taken. Premium is {isPremium ? 'ON' : 'OFF'}.</span>
-        <button type="button" className="btn btn--ghost" onClick={() => setPremium(!isPremium)}>
-          Toggle premium (demo)
-        </button>
-      </div>
+      <p className="premium-demo">Demo mode: no real payment is taken. Premium is {isPremium ? 'ON' : 'OFF'}.</p>
 
       {locked.length > 0 && (
         <section className="premium-locked" data-testid="premium-locked">

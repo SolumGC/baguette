@@ -5,15 +5,17 @@ import { isBreadLocked } from '../domain/premium'
 import type { BreadType } from '../domain/types'
 import { useGameStore } from '../store'
 import BreadCard from '../features/basket/BreadCard'
+import { FRIEND_OFFER } from '../features/basket/friendOffer'
 import '../features/basket/basket.css'
 
-const FILTERS: ('All' | BreadType)[] = ['All', 'Crusty', 'Long', 'Soft']
+type Filter = 'All' | BreadType
+const FILTERS: Filter[] = ['All', 'Crusty', 'Long', 'Soft']
 
 export default function BasketPage() {
   const basket = useGameStore((s) => s.basket)
   const isPremium = useGameStore((s) => s.isPremium)
   const seedDemoBasket = useGameStore((s) => s.seedDemoBasket)
-  const [filter, setFilter] = useState<'All' | BreadType>('All')
+  const [filter, setFilter] = useState<Filter>('All')
   const [tradeNote, setTradeNote] = useState(false)
 
   const owned = basket.map(getBread)
@@ -21,7 +23,7 @@ export default function BasketPage() {
   const lockedUpsell = isPremium
     ? []
     : BREADS.filter((b) => b.premium && !basket.includes(b.id) && (filter === 'All' || b.type === filter))
-  const friendTarget = owned.find((b) => b.id === 'bloomer')
+  const showOffer = basket.includes(FRIEND_OFFER.wantsId)
 
   return (
     <main className="page basket-page" data-testid="basket-page">
@@ -34,6 +36,9 @@ export default function BasketPage() {
           <span aria-hidden="true">⇄</span> Trade
         </button>
       </div>
+      <Link to="/premium" className="premium-link" data-testid="premium-link">
+        {isPremium ? 'Baguté Premium: Manage' : 'Go Premium: £3.99/mo'}
+      </Link>
       {tradeNote && <p className="basket-note" role="status">Trading is coming soon (demo).</p>}
 
       <div className="chips" role="group" aria-label="Filter by type">
@@ -51,7 +56,7 @@ export default function BasketPage() {
       </div>
 
       {shown.length === 0 ? (
-        <p className="basket-empty">No {filter.toLowerCase()} breads yet.</p>
+        <p className="basket-empty">{filter === 'All' ? 'No breads yet.' : `No ${filter.toLowerCase()} breads yet.`}</p>
       ) : (
         <div className="bread-grid" data-testid="bread-grid">
           {shown.map((b) => (
@@ -70,11 +75,11 @@ export default function BasketPage() {
         </section>
       )}
 
-      {friendTarget && (
+      {showOffer && (
         <div className="friend-banner" data-testid="friend-banner">
-          <span className="friend-banner__avatar">JM</span>
+          <span className="friend-banner__avatar">{FRIEND_OFFER.initials}</span>
           <span className="friend-banner__text">
-            [Friend] offers a <strong>Cornish Split</strong> for your <strong>Bloomer</strong>
+            {FRIEND_OFFER.name} offers a <strong>{getBread(FRIEND_OFFER.offersId).name}</strong> for your <strong>{getBread(FRIEND_OFFER.wantsId).name}</strong>
           </span>
           <button type="button" className="btn" onClick={() => setTradeNote(true)}>View</button>
         </div>
