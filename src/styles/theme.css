@@ -1,0 +1,22 @@
+:root {
+  --navy: #1a1a2e;
+  --navy-2: #24243d;
+  --navy-3: #2e2e4a;
+  --amber: #f5b342;
+  --amber-dark: #c98a1a;
+  --cream: #fff5e4;
+  --cream-2: #f6e6c8;
+  --card: #ffffff;
+  --ink: #1a1a2e;
+  --text-on-dark: #f3f3f8;
+  --muted: #8b8ba3;
+  --hp-green: #4fd1a5;
+  --hp-red: #f2665e;
+  --rarity-common: #6b6b80;
+  --rarity-rare: #9a6a00;
+  --rarity-legendary: #c0392b;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --tab-height: 64px;
+  --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}

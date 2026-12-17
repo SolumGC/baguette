@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: var(--font); background: #0d0d18; color: var(--text-on-dark); }
+
+.app-shell {
+  display: flex; flex-direction: column; height: 100%;
+  max-width: 430px; margin: 0 auto; background: var(--navy); position: relative; overflow: hidden;
+}
+.app-content { flex: 1; overflow-y: auto; min-height: 0; }
+.page { padding: 20px; }
+
+.tab-bar {
+  display: flex; height: var(--tab-height); background: #fff; border-top: 1px solid #e6e1d6;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; text-decoration: none; color: var(--muted); font-size: 12px; font-weight: 500;
+}
+.tab--active { color: var(--ink); font-weight: 700; }
+.tab__icon { font-size: 20px; }
+
+.btn {
+  border: 0; border-radius: 14px; padding: 12px 18px; font: inherit; font-weight: 700; cursor: pointer;
+  background: var(--amber); color: var(--ink);
+}
+.btn--dark { background: var(--navy); color: #fff; }
+.btn--ghost { background: transparent; color: inherit; border: 1px solid var(--navy-3); }
