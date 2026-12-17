@@ -1,0 +1,32 @@
+.basket-page { background: var(--cream); color: var(--ink); min-height: 100%; }
+.basket-page__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.basket-page__count { margin: 0; font-size: 13px; color: var(--muted); }
+.basket-page h1 { margin: 2px 0 0; font-size: 30px; font-weight: 800; }
+.basket-page__trade { display: flex; gap: 6px; align-items: center; }
+.chips { display: flex; gap: 8px; margin: 16px 0; }
+.chip { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 600; cursor: pointer; background: var(--cream-2); color: var(--ink); }
+.chip--active { background: var(--navy); color: #fff; }
+.bread-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.bread-card { background: var(--card); border-radius: var(--radius); padding: 12px; display: block; color: inherit; text-decoration: none; box-shadow: 0 1px 3px rgba(26,26,46,.08); }
+.bread-card__art { position: relative; height: 70px; border-radius: 10px; background: #f6e6c8; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.bread-card__loaf { display: block; border-radius: 999px; background: #d9923a; }
+.bread-card__loaf--rare { background: #cf7f26; }
+.bread-card__loaf--legendary { background: #a65a1f; }
+.bread-card__lock { position: absolute; top: 6px; right: 8px; }
+.bread-card__name { font-weight: 800; font-size: 15px; }
+.bread-card__meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.rarity { font-weight: 700; }
+.rarity--common { color: var(--rarity-common); }
+.rarity--rare { color: var(--rarity-rare); }
+.rarity--legendary { color: var(--rarity-legendary); }
+.bread-card--locked { opacity: .75; }
+.bread-card--locked .bread-card__art { filter: grayscale(1); }
+.bread-card__upsell { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--amber-dark); }
+.basket-section { margin: 22px 0 10px; font-size: 16px; }
+.basket-empty { color: var(--muted); text-align: center; padding: 24px 0; }
+.friend-banner { margin-top: 16px; display: flex; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: var(--radius); padding: 14px; font-size: 14px; }
+.friend-banner__avatar { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--amber); color: var(--ink); font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.friend-banner__text { flex: 1; }
+.basket-demo { margin-top: 16px; text-align: center; }
+.basket-demo .btn { background: transparent; border: 1px dashed var(--muted); color: var(--muted); font-size: 13px; }
+.basket-note { margin-top: 12px; text-align: center; font-size: 13px; color: var(--ink); }

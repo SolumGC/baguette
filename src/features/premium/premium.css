@@ -1,0 +1,17 @@
+.premium-page { background: var(--navy); color: var(--text-on-dark); min-height: 100%; }
+.premium-hero { text-align: center; padding: 12px 0 8px; }
+.premium-hero__badge { display: inline-block; background: var(--amber); color: var(--ink); font-weight: 800; border-radius: 999px; padding: 4px 12px; font-size: 12px; letter-spacing: .06em; }
+.premium-hero h1 { margin: 12px 0 4px; font-size: 28px; }
+.premium-price { font-size: 34px; font-weight: 800; color: var(--amber); margin: 8px 0 0; }
+.premium-price small { font-size: 14px; color: var(--muted); font-weight: 500; }
+.premium-benefits { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 10px; }
+.premium-benefits li { background: var(--navy-2); border-radius: var(--radius); padding: 12px 14px; display: flex; gap: 10px; }
+.premium-benefits li::before { content: '✓'; color: var(--hp-green); font-weight: 800; }
+.premium-cta { width: 100%; font-size: 16px; padding: 14px; }
+.premium-status { text-align: center; margin: 0 0 12px; font-weight: 700; color: var(--hp-green); }
+.premium-demo { margin-top: 16px; padding: 12px; border: 1px dashed var(--navy-3); border-radius: var(--radius); font-size: 13px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.premium-locked { margin-top: 24px; }
+.premium-locked h2 { font-size: 16px; }
+.premium-locked ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+.premium-locked li { background: var(--navy-2); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 14px; }
+.premium-back { display: block; text-align: center; margin-top: 20px; color: var(--muted); }
