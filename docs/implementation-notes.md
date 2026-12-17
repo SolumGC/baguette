@@ -24,3 +24,11 @@ Styling: the app shell is navy; Basket (cream) and Hunt pages must override the 
 - Basket and Premium live in `src/pages/{Basket,Premium}Page.tsx` and `src/features/{basket,premium}/`. Basket always links to `/premium` ("Manage" when premium); the friend offer is data in `features/basket/friendOffer.ts`. Owned premium breads render locked while free; locked cards link to `/premium`.
 - Premium has one demo-labelled control: "Start Premium (demo)" / "Cancel Premium (demo)" toggling `isPremium`.
 - Assumptions: header counts owned breads out of `TOTAL_BREADS` (14), not 120; type filters also filter the upsell section.
+## 4 Hunt map (Femi)
+
+- `src/pages/HuntPage.tsx` composes the page; `src/features/hunt/`: `geo.ts` (pure: haversine, miles, walking minutes at 80 m/min, dog-leg `routePoints`, `pointNear`, `isNear` at 50 m), `spawnView.ts` (spawn + bread + locked/rare/distance), `useUserLocation.ts`, `HuntMap.tsx` (the only Leaflet code), `hunt.css`.
+- Selection uses the store's `selectedSpawnId`; with none set the nearest unlocked spawn is shown. "I'm here, Battle!" (after Start route, or when within 50 m) calls `selectSpawn(id)` then `navigate('/battle')`; it does not call `startBattle`, Battle should do that from `selectedSpawnId`.
+- Locked premium spawns show a lock pin, "PREMIUM BREAD" and a link to `/premium`; no route can be started.
+- Test hook: mock `../features/hunt/HuntMap` (see `src/pages/HuntPage.test.tsx`); the demo "Demo: place me near it" button moves the user 20 m from the selected bread.
+
+Assumptions: the "N breads" pill shows the number of spawns on the map (9), not the catalogue size. A real GPS fix more than 50 km from London is ignored (spawns are London-only), as is a denied one: the default centre is used. Distances are shown in miles as in the mockup. "Rare" label shows for Rare and Legendary.
