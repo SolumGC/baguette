@@ -31,4 +31,6 @@ Styling: the app shell is navy; Basket (cream) and Hunt pages must override the 
 - Locked premium spawns show a lock pin, "PREMIUM BREAD" and a link to `/premium`; no route can be started.
 - Test hook: mock `../features/hunt/HuntMap` (see `src/pages/HuntPage.test.tsx`); the demo "Demo: place me near it" button moves the user 20 m from the selected bread.
 
-Assumptions: the "N breads" pill shows the number of spawns on the map (9), not the catalogue size. A real GPS fix more than 50 km from London is ignored (spawns are London-only), as is a denied one: the default centre is used. Distances are shown in miles as in the mockup. "Rare" label shows for Rare and Legendary.
+Deliberate demo shortcut: once Start route is tapped, the button becomes "I'm here, Battle!" straight away (no walking needed); the "Demo: place me near it" button gives the same result without a route. Contract with Battle: Hunt only calls `selectSpawn` and navigates; Battle starts the battle from `selectedSpawnId` and must cope with it being null.
+
+Assumptions: the "N breads" pill shows the player's owned-bread count (`basket.length`), as in the mockups. A manual demo position is never overwritten by a late GPS fix. A real GPS fix more than 50 km from London is ignored (spawns are London-only), as is a denied one: the default centre is used. Distances are shown in miles as in the mockup. "Rare" label shows for Rare and Legendary.
