@@ -18,3 +18,9 @@ Assumptions: tab icons are emoji (swap for SVG if desired); `TOTAL_BREADS` is th
 Premium: use `isBreadLocked(bread, isPremium)` from `src/domain/premium.ts` everywhere. The store does not enforce it: `recordVictory`/`addToBasket` accept premium breads, so callers must gate. `recordVictory` is one atomic set and takes optional `rand` for tests; "one loaf per code" is enforced by `redeemed`, not code uniqueness.
 Catalogue: breads of the same type share movesets, except Le Baguette (Crust Slam, Yeast Rise, Crumb Shower, Butter Shield, as in battle.jpeg). No spawn holds Le Baguette (it is the player's fighter); Battle may use it as a fallback opponent. Move.power: attack damage, boost stages, or guard turns.
 Styling: the app shell is navy; Basket (cream) and Hunt pages must override the background in their own page CSS.
+
+## 5 Basket + Premium tier (Giulia)
+
+- `src/pages/BasketPage.tsx` + `src/features/basket/` (BreadCard, basket.css): cream page, "N of 14 breads found", type chips (aria-pressed), grid of owned breads, mocked Trade button (shows "coming soon" note) and friend-offer banner (static, shown when Bloomer is owned), "Load demo basket" button (`seedDemoBasket`). Owned premium breads render locked when `isBreadLocked`; free users also see a "Premium doughs" upsell section of unowned premium breads. Locked cards link to `/premium`.
+- `src/pages/PremiumPage.tsx` + `src/features/premium/premium.css`: £3.99/mo, benefits list, "Start Premium" (calls `setPremium(true)`), cancel when on, plus an explicit "Toggle premium (demo)" row, and list of locked premium breads while free. No payment code.
+- Tests: `src/pages/BasketPage.test.tsx`. Assumptions: the Basket header counts owned breads out of `TOTAL_BREADS` (14), not 120; filters apply to the upsell section too.
