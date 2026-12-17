@@ -1,0 +1,43 @@
+.slice-page { background: #3a2c20; min-height: 100%; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 14px; }
+.slice-top { display: flex; justify-content: space-between; align-items: center; }
+.slice-close { width: 44px; height: 44px; border-radius: 12px; background: var(--navy); color: #fff; border: 0; font-size: 18px; text-decoration: none; display: grid; place-items: center; }
+.slice-pill { background: var(--navy); border-radius: 999px; padding: 10px 14px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.slice-pill__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--hp-green); }
+.slice-pill__dot--warn { background: var(--amber); }
+.slice-tip { background: var(--navy); border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.4; margin: 0; }
+.slice-tip strong { color: var(--amber); font-weight: 600; }
+.slice-tip--warn { border: 1px solid var(--amber); }
+.slice-stage { position: relative; align-self: center; width: 100%; border-radius: 12px; overflow: hidden; background: #8d6b4f; margin-top: 18px; }
+.slice-stage img { display: block; width: 100%; height: 100%; object-fit: fill; user-select: none; -webkit-user-drag: none; }
+.slice-overlay { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.cut { stroke: #fff; opacity: 0.85; }
+.cut--done { stroke: var(--hp-green); opacity: 0.8; }
+.cut--current { stroke: var(--amber); opacity: 1; filter: drop-shadow(0 0 4px var(--amber)); }
+.handle { fill: rgba(245, 179, 66, 0.35); stroke: var(--amber); cursor: grab; touch-action: none; }
+.cut-label { position: absolute; transform: translate(-50%, -130%); background: var(--amber); color: var(--ink); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+.slice-empty { text-align: center; padding: 40px 8px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.slice-empty .btn { width: 100%; max-width: 280px; }
+.slice-file { display: none; }
+.slice-panel { background: var(--navy); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.slice-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.slice-label { font-size: 12px; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+.slice-count { font-size: 34px; font-weight: 800; line-height: 1.1; }
+.stepper { display: flex; gap: 10px; }
+.stepper button { width: 56px; height: 52px; border-radius: 14px; font-size: 22px; font-weight: 800; cursor: pointer; border: 1px solid var(--navy-3); background: transparent; color: #fff; }
+.stepper button.plus { background: var(--amber); color: var(--ink); border: 0; }
+.stepper button:disabled { opacity: 0.4; cursor: default; }
+.slice-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slice-stat { background: var(--navy-2); border-radius: 12px; padding: 10px; }
+.slice-stat span { display: block; font-size: 11px; color: var(--muted); }
+.slice-stat b { font-size: 15px; }
+.slice-seg { display: flex; background: var(--navy-2); border-radius: 12px; padding: 3px; }
+.slice-seg button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 8px; border-radius: 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.slice-seg button[aria-pressed='true'] { background: var(--navy-3); color: #fff; }
+.slice-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.slice-opts label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+.slice-opts input { background: var(--navy-2); border: 1px solid var(--navy-3); color: #fff; border-radius: 10px; padding: 10px; font: inherit; font-size: 15px; width: 100%; }
+.slice-nav { display: flex; gap: 10px; }
+.slice-nav .btn { flex: 1; }
+.slice-nav .btn:disabled { opacity: 0.4; cursor: default; }
+.slice-sources { display: flex; gap: 8px; flex-wrap: wrap; }
+.slice-sources .btn { flex: 1; padding: 10px; font-size: 13px; }
