@@ -97,6 +97,40 @@ describe('detectLoaf', () => {
   })
 })
 
+describe('detectLoaf on harder scenes', () => {
+  const wood = (x: number, y: number): [number, number, number] => {
+    const grain = Math.sin(y * 0.9 + Math.sin(x * 0.05) * 3) * 12
+    return [150 + grain, 100 + grain * 0.7, 62 + grain * 0.4]
+  }
+  it('finds a loaf on a wood table whose hue matches bread', () => {
+    const d = detectLoaf(synthLoaf({ background: wood, loaf: [225, 160, 70], noise: 6, angleDeg: -12 }))
+    expect(d).not.toBeNull()
+    expect(d!.lengthPx).toBeGreaterThan(125)
+    expect(d!.lengthPx).toBeLessThan(150)
+  })
+  it('finds a loaf on a wood table with uneven lighting', () => {
+    const d = detectLoaf(synthLoaf({ background: wood, loaf: [225, 160, 70], lighting: [0.7, 1.1], angleDeg: 25 }))
+    expect(d).not.toBeNull()
+    expect(d!.widthPx).toBeLessThan(40)
+  })
+  it('does not call a plain wood table a loaf', () => {
+    expect(detectLoaf(synthLoaf({ background: wood, drawLoaf: false }))).toBeNull()
+  })
+  it('handles a portrait image', () => {
+    const d = detectLoaf(synthLoaf({ width: 120, height: 220, length: 170, thickness: 30, angleDeg: 80 }))
+    expect(d).not.toBeNull()
+    expect(d!.lengthPx).toBeGreaterThan(160)
+  })
+  it('flags oblique clipping at the frame side', () => {
+    const d = detectLoaf(synthLoaf({ width: 200, height: 200, cx: 40, cy: 60, length: 170, thickness: 34, angleDeg: 35 }))
+    expect(d).not.toBeNull()
+    expect(d!.clipped).toBe(true)
+  })
+  it('does not flag a loaf comfortably inside the frame', () => {
+    expect(detectLoaf(synthLoaf({ angleDeg: 20 }))!.clipped).toBe(false)
+  })
+})
+
 describe('helpers', () => {
   it('otsu splits a bimodal histogram', () => {
     const h = new Uint32Array(256)

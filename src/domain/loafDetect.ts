@@ -61,6 +61,7 @@ function solve3(m: number[][], v: number[]): [number, number, number] | null {
   return [col(0) / d, col(1) / d, col(2) / d]
 }
 
+// Planes are fitted on raw pixel coordinates; conditioning is fine at the 360px analysis size.
 function fitPlane(pts: Array<[number, number, number]>): Plane | null {
   const m = [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
   const v = [0, 0, 0]
@@ -236,7 +237,8 @@ export function largestComponent(mask: Uint8Array, width: number, height: number
   return best
 }
 
-interface Candidate extends LoafDetection {
+interface Candidate {
+  detection: LoafDetection
   score: number
 }
 
@@ -315,8 +317,15 @@ function analyse(
   }
   const nearEdge = (p: Point) =>
     p.x <= 2 || p.y <= 2 || p.x >= width - 3 || p.y >= height - 3
-  const clipped = nearEdge(start) || nearEdge(end)
-  return {
+  // Blob pixels on the frame edge catch oblique and side clipping that the end points miss.
+  let onBorder = 0
+  for (const p of comp) {
+    const x = p % width
+    const y = (p - x) / width
+    if (x === 0 || y === 0 || x === width - 1 || y === height - 1) onBorder++
+  }
+  const clipped = nearEdge(start) || nearEdge(end) || onBorder >= Math.max(4, 0.15 * widthPx)
+  const detection: LoafDetection = {
     centre: { x: ccx, y: ccy },
     start,
     end,
@@ -327,8 +336,8 @@ function analyse(
     coverage,
     clipped,
     method,
-    score: fill * Math.min(elongation, 6) * Math.sqrt(coverage),
   }
+  return { detection, score: fill * Math.min(elongation, 6) * Math.sqrt(coverage) }
 }
 
 /**
@@ -352,7 +361,5 @@ export function detectLoaf(img: PixelData, options: DetectOptions = {}): LoafDet
     if (c && (!best || c.score > best.score)) best = c
   }
   if (!best) return null
-  const { score: _score, ...result } = best
-  void _score
-  return result
+  return best.detection
 }

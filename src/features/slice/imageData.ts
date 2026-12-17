@@ -22,7 +22,11 @@ function decode(url: string): Promise<HTMLImageElement> {
   })
 }
 
-/** Load a photo (File) or URL, downscale for analysis. Browser-only. */
+/**
+ * Load a photo (File) or URL, downscale for analysis. Browser-only.
+ * Relies on the browser applying EXIF orientation to both <img> and drawImage
+ * (all current browsers), so display and analysis share one coordinate space.
+ */
 export async function loadLoafImage(source: File | string): Promise<LoafImage> {
   const isFile = typeof source !== 'string'
   const url = isFile ? URL.createObjectURL(source) : source
@@ -38,9 +42,11 @@ export async function loadLoafImage(source: File | string): Promise<LoafImage> {
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('Canvas is not available')
     ctx.drawImage(img, 0, 0, width, height)
+    const pixels = ctx.getImageData(0, 0, width, height)
+    canvas.width = canvas.height = 0 // free the backing store promptly (Safari)
     return {
       url,
-      pixels: ctx.getImageData(0, 0, width, height),
+      pixels,
       width,
       height,
       dispose: () => {

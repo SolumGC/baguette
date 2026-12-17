@@ -55,6 +55,18 @@ describe('slicing maths', () => {
     }
     expect(cutLines(start, start, 20, 30, 5)).toEqual([])
   })
+  it('cut lines match hand-worked vertical and 45 degree examples', () => {
+    const v = cutLines({ x: 0, y: 0 }, { x: 0, y: 30 }, 5, 30, 3)
+    expect(v[0].a.x).toBeCloseTo(-5)
+    expect(v[0].b.x).toBeCloseTo(5)
+    expect(v[0].a.y).toBeCloseTo(10)
+    const d = cutLines({ x: 0, y: 0 }, { x: 30, y: 30 }, Math.SQRT2 * 5, 30, 2)
+    const mid = d[0]
+    expect(mid.a.x).toBeCloseTo(10)
+    expect(mid.a.y).toBeCloseTo(20)
+    expect(mid.b.x).toBeCloseTo(20)
+    expect(mid.b.y).toBeCloseTo(10)
+  })
   it('suggests lunch by slice count', () => {
     expect(lunchIdea(10)).toBe('Bruschetta')
     expect(lunchIdea(2)).toBe('Garlic bread')

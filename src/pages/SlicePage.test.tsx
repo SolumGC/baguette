@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -72,8 +72,10 @@ describe('SlicePage', () => {
     await loadSample()
     await userEvent.click(screen.getByLabelText('Fewer slices'))
     for (let i = 0; i < 8; i++) await userEvent.click(screen.getByText(/done, next/))
-    expect(screen.getByText('All cut. Enjoy!')).toBeDisabled()
+    expect(screen.getByTestId('slice-done')).toHaveTextContent('All 9 slices cut')
     expect(screen.queryByText(/ here$/)).toBeNull()
+    await userEvent.click(screen.getByText('Slice another'))
+    expect(screen.getByText('Use sample baguette')).toBeInTheDocument()
   })
 
   it('supports target thickness, end crust and saves settings', async () => {
@@ -112,5 +114,62 @@ describe('SlicePage', () => {
     await open()
     await loadSample()
     await waitFor(() => expect(screen.getByTestId('loaf-status')).toHaveTextContent('off-frame'))
+  })
+
+  it('lets you type a loaf length (draft text, clamped on blur) and keeps cut progress', async () => {
+    await open()
+    await loadSample()
+    await userEvent.click(screen.getByText('Cut 1 done, next'))
+    await userEvent.click(screen.getByText('Cut 2 done, next'))
+    const len = screen.getByLabelText('Loaf length (cm)')
+    await userEvent.clear(len)
+    await userEvent.type(len, '45')
+    expect(len).toHaveValue('45')
+    expect(screen.getByTestId('loaf-status')).toHaveTextContent('45 cm')
+    expect(screen.getByTestId('progress')).toHaveTextContent('2 of 9 cuts')
+    await userEvent.clear(len)
+    await userEvent.type(len, '500')
+    await userEvent.tab()
+    expect(len).toHaveValue('100')
+    await userEvent.clear(len)
+    await userEvent.tab()
+    expect(len).toHaveValue('100')
+  })
+
+  it('tapping the photo advances to the next cut', async () => {
+    await open()
+    await loadSample()
+    await userEvent.click(screen.getByAltText('Your baguette'))
+    expect(screen.getByText('Cut 2 here')).toBeInTheDocument()
+  })
+
+  it('drags a handle: maps css px to image px, clamps, and switches to manual', async () => {
+    await open()
+    await loadSample()
+    const svg = screen.getByTestId('slice-overlay')
+    svg.getBoundingClientRect = () =>
+      ({ left: 100, top: 50, width: 400, height: 240, right: 500, bottom: 290, x: 100, y: 50, toJSON() {} }) as DOMRect
+    const handle = screen.getByTestId('handle-end')
+    const before = screen.getByTestId('cut-1').getAttribute('x1')
+    fireEvent.pointerDown(handle, { pointerId: 1, clientX: 400, clientY: 150 })
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300, clientY: 170 }) // 200,120 css = 180,108 img
+    expect(screen.getByTestId('loaf-status')).toHaveTextContent('Drag the ends')
+    expect(screen.getByTestId('cut-1').getAttribute('x1')).not.toBe(before)
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 9999, clientY: -500 })
+    expect(handle.getAttribute('cx')).toBe(String(scene.width))
+    expect(handle.getAttribute('cy')).toBe('0')
+    fireEvent.pointerUp(handle, { pointerId: 1 })
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300, clientY: 170 })
+    expect(handle.getAttribute('cx')).toBe(String(scene.width))
+  })
+
+  it('handles are keyboard operable', async () => {
+    await open()
+    await loadSample()
+    const h = screen.getByLabelText(/Loaf left end/)
+    const x0 = Number(screen.getByTestId('handle-start').getAttribute('cx'))
+    fireEvent.keyDown(h, { key: 'ArrowRight' })
+    expect(Number(screen.getByTestId('handle-start').getAttribute('cx'))).toBeGreaterThan(x0)
+    expect(createEvent.keyDown(h, { key: 'x' })).toBeTruthy()
   })
 })

@@ -2,6 +2,12 @@ import {
   DEFAULT_LENGTH_CM, MAX_SLICES, MIN_SLICES, clampSlices, slicesForThickness,
 } from '../../domain/slicing'
 
+export const MIN_THICKNESS_CM = 0.5
+export const MAX_THICKNESS_CM = 15
+export const MIN_LENGTH_CM = 5
+export const MAX_LENGTH_CM = 100
+export const MAX_CRUST_CM = 5
+
 export type SliceMode = 'equal' | 'thickness'
 
 export interface SliceSettings {
@@ -30,11 +36,11 @@ export function sanitiseSettings(raw: unknown): SliceSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const d = DEFAULT_SETTINGS
   return {
-    lengthCm: num(r.lengthCm, 5, 100, d.lengthCm),
+    lengthCm: num(r.lengthCm, MIN_LENGTH_CM, MAX_LENGTH_CM, d.lengthCm),
     mode: r.mode === 'thickness' ? 'thickness' : 'equal',
     slices: clampSlices(num(r.slices, MIN_SLICES, MAX_SLICES, d.slices)),
-    thicknessCm: num(r.thicknessCm, 0.5, 15, d.thicknessCm),
-    endCrustCm: num(r.endCrustCm, 0, 5, d.endCrustCm),
+    thicknessCm: num(r.thicknessCm, MIN_THICKNESS_CM, MAX_THICKNESS_CM, d.thicknessCm),
+    endCrustCm: num(r.endCrustCm, 0, MAX_CRUST_CM, d.endCrustCm),
   }
 }
 

@@ -5,8 +5,10 @@ import {
   MAX_SLICES, MIN_SLICES, cutCount, lunchIdea, sliceThicknessCm,
 } from '../domain/slicing'
 import SliceOverlay, { type LoafGeometry } from '../features/slice/SliceOverlay'
+import { NumberField, Sources } from '../features/slice/SliceControls'
 import { loadLoafImage, type LoafImage } from '../features/slice/imageData'
 import {
+  MAX_CRUST_CM, MAX_LENGTH_CM, MAX_THICKNESS_CM, MIN_LENGTH_CM, MIN_THICKNESS_CM,
   effectiveSlices, loadSettings, saveSettings, type SliceSettings,
 } from '../features/slice/settings'
 import '../features/slice/slice.css'
@@ -37,11 +39,18 @@ export default function SlicePage() {
   const loadId = useRef(0)
 
   useEffect(() => saveSettings(settings), [settings])
-  useEffect(() => () => imageRef.current?.dispose(), [])
+  useEffect(
+    () => () => {
+      loadId.current++ // abandon any load still in flight
+      imageRef.current?.dispose()
+    },
+    [],
+  )
 
+  // Progress survives edits to length/crust (cuts just move); a new cut count restarts it.
   const patch = (p: Partial<SliceSettings>) => {
-    setSettings((s) => ({ ...s, ...p }))
-    setDone(0)
+    if (effectiveSlices({ ...settings, ...p }) !== effectiveSlices(settings)) setDone(0)
+    setSettings({ ...settings, ...p })
   }
 
   async function load(source: File | string) {
@@ -74,6 +83,14 @@ export default function SlicePage() {
     }
   }
 
+  function sliceAnother() {
+    imageRef.current?.dispose()
+    imageRef.current = null
+    setImage(null)
+    setLoaf(null)
+    setDone(0)
+  }
+
   const slices = effectiveSlices(settings)
   const cuts = cutCount(slices)
   const thickness = sliceThicknessCm(settings.lengthCm, slices, settings.endCrustCm)
@@ -81,22 +98,27 @@ export default function SlicePage() {
   const finished = progress >= cuts
   const idea = lunchIdea(slices)
 
+  const next = () => {
+    if (finished) return
+    navigator.vibrate?.(15)
+    setDone(progress + 1)
+  }
+
   const step = (delta: number) =>
     settings.mode === 'equal'
       ? patch({ slices: Math.min(MAX_SLICES, Math.max(MIN_SLICES, settings.slices + delta)) })
-      : patch({ thicknessCm: Math.min(15, Math.max(0.5, Math.round((settings.thicknessCm - delta * 0.5) * 10) / 10)) })
+      : patch({
+          thicknessCm: Math.min(
+            MAX_THICKNESS_CM,
+            Math.max(MIN_THICKNESS_CM, Math.round((settings.thicknessCm - delta * 0.5) * 10) / 10),
+          ),
+        })
 
   const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0]
     e.target.value = ''
     if (f) void load(f)
   }
-
-  const numberField = (key: 'lengthCm' | 'endCrustCm' | 'thicknessCm', min: number, max: number) =>
-    (e: React.ChangeEvent<HTMLInputElement>) => {
-      const v = e.target.valueAsNumber
-      if (Number.isFinite(v) && v >= min && v <= max) patch({ [key]: v })
-    }
 
   const pillText =
     status === 'detected' ? `Loaf locked · ${fmt(settings.lengthCm)} cm`
@@ -129,9 +151,9 @@ export default function SlicePage() {
         <>
           <p className={`slice-tip${status === 'detected' ? '' : ' slice-tip--warn'}`}>
             {status === 'detected' ? (
-              <>Line the knife up with the <strong>glowing guide</strong>. Keep your other hand behind the next line.</>
+              <>Line the knife up with the <strong>glowing guide</strong>. Keep your other hand behind the next line. Tap the photo for the next cut.</>
             ) : status === 'clipped' ? (
-              <>Part of the loaf is out of frame. Drag the two <strong>amber handles</strong> to the ends of the loaf you can see, and set its length below.</>
+              <>Part of the loaf is out of frame. Drag the two <strong>amber handles</strong> to the ends of the loaf you can see, and set its length under Adjust.</>
             ) : (
               <>We couldn&apos;t find the loaf, or you&apos;ve adjusted it. Drag the two <strong>amber handles</strong> to either end.</>
             )}
@@ -143,7 +165,7 @@ export default function SlicePage() {
               width: `min(100%, calc(46vh * ${image.width / image.height}))`,
             }}
           >
-            <img src={image.url} alt="Your baguette" draggable={false} />
+            <img src={image.url} alt="Your baguette" draggable={false} onClick={next} />
             <SliceOverlay
               width={image.width}
               height={image.height}
@@ -158,16 +180,8 @@ export default function SlicePage() {
               }}
             />
           </div>
-          <Sources onPick={pick} onSample={() => void load(SAMPLE_URL)} />
+
           <section className="slice-panel" aria-label="Slice controls">
-            <div className="slice-seg" role="group" aria-label="Slicing mode">
-              <button aria-pressed={settings.mode === 'equal'} onClick={() => patch({ mode: 'equal' })}>
-                Equal slices
-              </button>
-              <button aria-pressed={settings.mode === 'thickness'} onClick={() => patch({ mode: 'thickness' })}>
-                Target thickness
-              </button>
-            </div>
             <div className="slice-row">
               <div>
                 <div className="slice-label">Slices</div>
@@ -187,55 +201,65 @@ export default function SlicePage() {
                 >+</button>
               </div>
             </div>
-            <div className="slice-opts">
-              <label>
-                Loaf length (cm)
-                <input type="number" inputMode="decimal" min={5} max={100} step={1}
-                  value={settings.lengthCm} onChange={numberField('lengthCm', 5, 100)} />
-              </label>
-              <label>
-                End crust to skip (cm)
-                <input type="number" inputMode="decimal" min={0} max={5} step={0.5}
-                  value={settings.endCrustCm} onChange={numberField('endCrustCm', 0, 5)} />
-              </label>
-              {settings.mode === 'thickness' && (
-                <label>
-                  Target thickness (cm)
-                  <input type="number" inputMode="decimal" min={0.5} max={15} step={0.5}
-                    value={settings.thicknessCm} onChange={numberField('thicknessCm', 0.5, 15)} />
-                </label>
-              )}
-            </div>
             <div className="slice-stats">
               <div className="slice-stat"><span>Thickness</span><b data-testid="thickness">{settings.mode === 'thickness' ? '≈ ' : ''}{fmt(thickness)} cm</b></div>
               <div className="slice-stat"><span>Progress</span><b data-testid="progress">{progress} of {cuts} cuts</b></div>
               <div className="slice-stat"><span>Lunch idea</span><b>{idea}</b></div>
             </div>
-            <div className="slice-nav">
-              <button className="btn btn--ghost" onClick={() => setDone(Math.max(0, progress - 1))} disabled={progress === 0}>
-                Back
-              </button>
-              <button className="btn" onClick={() => setDone(progress + 1)} disabled={finished}>
-                {finished ? 'All cut. Enjoy!' : `Cut ${progress + 1} done, next`}
-              </button>
-            </div>
+            <details className="slice-adjust">
+              <summary>Adjust</summary>
+              <div className="slice-panel">
+                <div className="slice-seg" role="group" aria-label="Slicing mode">
+                  <button aria-pressed={settings.mode === 'equal'} onClick={() => patch({ mode: 'equal' })}>
+                    Equal slices
+                  </button>
+                  <button aria-pressed={settings.mode === 'thickness'} onClick={() => patch({ mode: 'thickness' })}>
+                    Target thickness
+                  </button>
+                </div>
+                <div className="slice-opts">
+                  <NumberField label="Loaf length (cm)" value={settings.lengthCm}
+                    min={MIN_LENGTH_CM} max={MAX_LENGTH_CM} onCommit={(v) => patch({ lengthCm: v })} />
+                  <NumberField label="End crust to skip (cm)" value={settings.endCrustCm}
+                    min={0} max={MAX_CRUST_CM} onCommit={(v) => patch({ endCrustCm: v })} />
+                  {settings.mode === 'thickness' && (
+                    <NumberField label="Target thickness (cm)" value={settings.thicknessCm}
+                      min={MIN_THICKNESS_CM} max={MAX_THICKNESS_CM} onCommit={(v) => patch({ thicknessCm: v })} />
+                  )}
+                </div>
+                <Sources onPick={pick} onSample={() => void load(SAMPLE_URL)} />
+              </div>
+            </details>
           </section>
+
+          <div className="slice-bar">
+            {finished ? (
+              <div className="slice-done" data-testid="slice-done">
+                <b>All {slices} slices cut. Enjoy!</b>
+                <span>Lunch idea: {idea}</span>
+                <button className="btn" onClick={sliceAnother}>Slice another</button>
+                <Link className="btn btn--ghost" to="/basket">Back to Basket</Link>
+                <button className="btn btn--ghost" onClick={() => setDone(Math.max(0, progress - 1))}>Undo last cut</button>
+              </div>
+            ) : (
+              <>
+                <div className="slice-bar__progress">
+                  <span>Cut {progress + 1} of {cuts}</span>
+                  <span>{fmt(thickness)} cm slices</span>
+                </div>
+                <div className="slice-nav">
+                  <button className="btn btn--ghost" onClick={() => setDone(Math.max(0, progress - 1))} disabled={progress === 0}>
+                    Back
+                  </button>
+                  <button className="btn" onClick={next}>
+                    {`Cut ${progress + 1} done, next`}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </>
       )}
     </main>
-  )
-}
-
-function Sources({ onPick, onSample }: { onPick: React.ChangeEventHandler<HTMLInputElement>; onSample: () => void }) {
-  const cam = useRef<HTMLInputElement>(null)
-  const lib = useRef<HTMLInputElement>(null)
-  return (
-    <div className="slice-sources">
-      <button className="btn" onClick={() => cam.current?.click()}>Take photo</button>
-      <button className="btn btn--dark" onClick={() => lib.current?.click()}>Upload</button>
-      <button className="btn btn--ghost" onClick={onSample}>Use sample baguette</button>
-      <input ref={cam} className="slice-file" type="file" accept="image/*" capture="environment" onChange={onPick} data-testid="camera-input" />
-      <input ref={lib} className="slice-file" type="file" accept="image/*" onChange={onPick} data-testid="upload-input" />
-    </div>
   )
 }

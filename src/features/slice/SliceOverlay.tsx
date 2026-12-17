@@ -21,36 +21,68 @@ interface Props {
 
 const clamp = (v: number, max: number) => Math.min(max, Math.max(0, v))
 
-/** SVG cut guides over the photo, with draggable loaf end handles. */
+/** Map a client (css px) position to image px inside a displayed rect, clamped to the image. */
+export function clientToImage(
+  clientX: number,
+  clientY: number,
+  rect: { left: number; top: number; width: number; height: number },
+  width: number,
+  height: number,
+): Point {
+  return {
+    x: clamp(((clientX - rect.left) / rect.width) * width, width),
+    y: clamp(((clientY - rect.top) / rect.height) * height, height),
+  }
+}
+
+/** SVG cut guides over the photo, with draggable and keyboard-nudgeable loaf end handles. */
 export default function SliceOverlay({
   width, height, loaf, lengthCm, slices, endCrustCm, currentCut, onChange,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const dragging = useRef<'start' | 'end' | null>(null)
   const lines = cutLines(loaf.start, loaf.end, loaf.halfWidth, lengthCm, slices, endCrustCm)
   const unit = Math.max(width, height) / 360 // stroke sizes scale with the image
 
-  const toImage = (e: React.PointerEvent): Point => {
-    const r = svgRef.current!.getBoundingClientRect()
-    return {
-      x: clamp(((e.clientX - r.left) / r.width) * width, width),
-      y: clamp(((e.clientY - r.top) / r.height) * height, height),
-    }
-  }
-  const drag = (which: 'start' | 'end') => ({
+  const handleProps = (which: 'start' | 'end') => ({
     onPointerDown: (e: React.PointerEvent) => {
-      e.currentTarget.setPointerCapture(e.pointerId)
+      dragging.current = which
+      e.currentTarget.setPointerCapture?.(e.pointerId)
       e.preventDefault()
     },
     onPointerMove: (e: React.PointerEvent) => {
-      if (!e.currentTarget.hasPointerCapture(e.pointerId)) return
-      onChange({ ...loaf, [which]: toImage(e) })
+      if (dragging.current !== which || !svgRef.current) return
+      const r = svgRef.current.getBoundingClientRect()
+      onChange({ ...loaf, [which]: clientToImage(e.clientX, e.clientY, r, width, height) })
+    },
+    onPointerUp: () => { dragging.current = null },
+    onPointerCancel: () => { dragging.current = null },
+    onKeyDown: (e: React.KeyboardEvent) => {
+      const stepPx = (e.shiftKey ? 0.05 : 0.01) * Math.max(width, height)
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
+      if (!d) return
+      e.preventDefault()
+      const p = loaf[which]
+      onChange({
+        ...loaf,
+        [which]: { x: clamp(p.x + d[0] * stepPx, width), y: clamp(p.y + d[1] * stepPx, height) },
+      })
     },
   })
 
   const cur = lines[currentCut]
-  const label = cur && {
-    left: ((cur.a.y < cur.b.y ? cur.a.x : cur.b.x) / width) * 100,
-    top: (Math.min(cur.a.y, cur.b.y) / height) * 100,
+  let label: { left: number; top: number; below: boolean } | null = null
+  if (cur) {
+    const topPct = (Math.min(cur.a.y, cur.b.y) / height) * 100
+    const below = topPct < 12
+    const topEnd = cur.a.y < cur.b.y ? cur.a : cur.b
+    const botEnd = cur.a.y < cur.b.y ? cur.b : cur.a
+    const end = below ? botEnd : topEnd
+    label = {
+      left: Math.min(88, Math.max(12, (end.x / width) * 100)),
+      top: (end.y / height) * 100,
+      below,
+    }
   }
 
   return (
@@ -76,19 +108,30 @@ export default function SliceOverlay({
           )
         })}
         {(['start', 'end'] as const).map((which) => (
-          <circle
-            key={which}
-            data-testid={`handle-${which}`}
-            className="handle"
-            cx={loaf[which].x} cy={loaf[which].y} r={9 * unit}
-            strokeWidth={2.5 * unit}
-            {...drag(which)}
-          />
+          <g key={which}>
+            <circle
+              className="handle"
+              cx={loaf[which].x} cy={loaf[which].y} r={8 * unit}
+              strokeWidth={2.5 * unit}
+            />
+            <circle
+              data-testid={`handle-${which}`}
+              className="handle-hit"
+              cx={loaf[which].x} cy={loaf[which].y} r={24 * unit}
+              role="slider"
+              tabIndex={0}
+              aria-label={`Loaf ${which === 'start' ? 'left' : 'right'} end. Use arrow keys to move`}
+              aria-valuemin={0}
+              aria-valuemax={Math.round(width)}
+              aria-valuenow={Math.round(loaf[which].x)}
+              {...handleProps(which)}
+            />
+          </g>
         ))}
       </svg>
       {label && (
         <span
-          className="cut-label"
+          className={`cut-label${label.below ? ' cut-label--below' : ''}`}
           style={{ left: `${label.left}%`, top: `${label.top}%` }}
         >
           Cut {currentCut + 1} here

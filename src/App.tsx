@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { TabBar } from './components/TabBar'
 import HuntPage from './pages/HuntPage'
 import BattlePage from './pages/BattlePage'
@@ -8,6 +8,8 @@ import VictoryPage from './pages/VictoryPage'
 import PremiumPage from './pages/PremiumPage'
 
 export default function App() {
+  // The Slice screen is full-screen (see slice.jpeg): no tab bar, its X button leaves.
+  const hideTabs = useLocation().pathname === '/slice'
   return (
     <div className="app-shell">
       <div className="app-content">
@@ -20,7 +22,7 @@ export default function App() {
           <Route path="/premium" element={<PremiumPage />} />
         </Routes>
       </div>
-      <TabBar />
+      {!hideTabs && <TabBar />}
     </div>
   )
 }
