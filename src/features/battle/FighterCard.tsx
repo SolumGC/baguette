@@ -20,8 +20,8 @@ export default function FighterCard({ fighter, side }: { fighter: Fighter; side:
       </div>
       <div className="fighter-card__meta">
         Type: {fighter.type} · {fighter.hp} / {fighter.maxHp} HP
-        {fighter.atkStage > 0 && <span className="chip"> +{fighter.atkStage} atk</span>}
-        {fighter.guardTurns > 0 && <span className="chip"> guard</span>}
+        {fighter.atkStage > 0 && <span className="fighter-card__chip"> +{fighter.atkStage} atk</span>}
+        {fighter.guardTurns > 0 && <span className="fighter-card__chip"> guard</span>}
       </div>
     </div>
   )

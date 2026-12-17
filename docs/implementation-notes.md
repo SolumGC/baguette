@@ -52,3 +52,10 @@ Assumptions: the "N breads" pill shows the player's owned-bread count (`basket.l
 - Assumptions: end crust is per end, in cm; "Target thickness" mode rounds to the nearest whole slice count (thickness shown as approx); loaf length cm applies to the handle span; the Slice page does not touch the store (no shared changes).
 - Review round 1: tab bar hidden on `/slice` (App.tsx `useLocation`; slice.jpeg has none, the X leaves). Layout: stage, slices stepper + stats, collapsed "Adjust" (mode, length, crust, thickness, photo sources), sticky Back/Next bar; tapping the photo advances; finish card offers Slice another / Back to Basket. Handles have 44px+ hit targets and arrow-key nudging; only handles capture touch. Number fields keep draft text and clamp on blur. Progress resets only when the slice count changes. `clipped` also fires on blob pixels touching the frame edge.
 - Limits: no manual width handle (width from detection, 40% of height when manual); not tested on real camera photos.
+
+## 6 Integration polish, smoke test, README (Aisha)
+
+- Drove the real app (`npm run dev`, then the `npm run build` + `vite preview` bundle) in headless Chrome at 390x844 through Hunt, Battle, Victory, Slice, Basket and Premium. No console or page errors on the production bundle.
+- Fixed: Battle's status chips ("+2 atk", "guard") used the global class `.chip`, which collided with Basket's filter-chip style (the later-loaded CSS broke the fighter card layout). Renamed to `.fighter-card__chip` in `FighterCard.tsx` and `battle.css` (Esperanza's files, real bug). Added `public/favicon.svg` and the link in `index.html` to stop the favicon 404.
+- Added `src/smoke.test.tsx` (full `App`, mocks only the Leaflet map and image loading): Hunt to Battle win to Victory code to Basket; premium locked then unlocked; Slice with sample gives 9 then 8 cuts. Math.random is fixed at 0.5 so the battle is deterministic.
+- `npm run demo` and `README.md` added. Class names are global CSS: prefix feature classes with the feature name.

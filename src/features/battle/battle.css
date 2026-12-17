@@ -9,7 +9,7 @@
 .fighter-card__row { display: flex; justify-content: space-between; margin-bottom: 8px; }
 .fighter-card__lv { opacity: .8; }
 .fighter-card__meta { font-size: 12px; opacity: .8; margin-top: 6px; }
-.chip { color: var(--amber); font-weight: 700; }
+.fighter-card__chip { color: var(--amber); font-weight: 700; }
 .hp-bar { height: 8px; border-radius: 4px; background: #3a3a55; overflow: hidden; }
 .hp-bar__fill { height: 100%; transition: width .4s ease; }
 .hp-bar__fill--enemy { background: var(--hp-red, #ff6b6b); }
