@@ -13,10 +13,12 @@ export default function VictoryPage() {
   const [now, setNow] = useState(() => Date.now())
   const [qr, setQr] = useState<string | null>(null)
 
+  const finished = !victory || victory.redeemed || victory.expiresAt <= now
   useEffect(() => {
+    if (finished) return
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [])
+  }, [finished])
 
   const code = victory?.code
   useEffect(() => {
@@ -24,7 +26,7 @@ export default function VictoryPage() {
     let cancelled = false
     QRCode.toString(code, { type: 'svg', margin: 0, color: { dark: '#1a1a2e', light: '#ffffff' } })
       .then((svg) => { if (!cancelled) setQr(`data:image/svg+xml;utf8,${encodeURIComponent(svg)}`) })
-      .catch(() => { if (!cancelled) setQr(null) })
+      .catch((err) => { console.error('QR generation failed', err); if (!cancelled) setQr(null) })
     return () => { cancelled = true }
   }, [code])
 

@@ -43,3 +43,5 @@
 .battle-empty { text-align: center; color: #fff; display: flex; flex-direction: column; gap: 14px; align-items: center; padding-top: 60px; }
 .battle-empty h1 { font-size: 22px; margin: 0; }
 .battle-empty p { margin: 0; opacity: .8; max-width: 280px; }
+.battle-empty__icon { font-size: 56px; }
+.battle__note { font-weight: 400 !important; opacity: .8; font-size: 14px; }

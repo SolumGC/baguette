@@ -1,6 +1,6 @@
-import { useMemo, useReducer, useRef } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { createBattle, playTurn, xpForVictory } from '../../domain/battle'
+import { createBattle, playTurn, xpForVictory, type BattleState } from '../../domain/battle'
 import type { Bakery, Bread } from '../../domain/types'
 import { useGameStore } from '../../store'
 import BreadSprite from './BreadSprite'
@@ -11,10 +11,13 @@ interface Props {
   spawn: Bakery
   enemy: Bread
   player: Bread
+  /** Called when the battle is won, before the spawn is marked claimed. */
+  onWon?: () => void
+  onLeave?: () => void
 }
 
 /** Renders a line with the move name highlighted, e.g. "Le Baguette used **Crust Slam**. ..." */
-function LogLine({ text }: { text: string }) {
+export function LogLine({ text }: { text: string }) {
   const m = /^(.*? used )(.+?)(\..*)$/.exec(text)
   if (!m) return <>{text}</>
   return (
@@ -26,36 +29,38 @@ function LogLine({ text }: { text: string }) {
   )
 }
 
-export default function BattleArena({ spawn, enemy, player }: Props) {
+export default function BattleArena({ spawn, enemy, player, onWon, onLeave }: Props) {
   const navigate = useNavigate()
-  const recordVictory = useGameStore((s) => s.recordVictory)
   const endBattle = useGameStore((s) => s.endBattle)
   const selectSpawn = useGameStore((s) => s.selectSpawn)
-  const claimed = useRef(false)
+  const [state, setState] = useState<BattleState>(() => createBattle(player, enemy))
+  /** Whether this fight issued a code (false when the bread was already owned). */
+  const [issuedCode, setIssuedCode] = useState(false)
 
-  const [state, dispatch] = useReducer(
-    (s: ReturnType<typeof createBattle>, a: { type: 'move'; index: number } | { type: 'reset' }) =>
-      a.type === 'reset' ? createBattle(player, enemy) : playTurn(s, a.index),
-    undefined,
-    () => createBattle(player, enemy),
-  )
-
-  const lastLines = useMemo(() => state.log.slice(-2), [state.log])
   const over = state.status !== 'ongoing'
 
-  const claim = () => {
-    if (claimed.current || state.status !== 'won') return
-    claimed.current = true
-    recordVictory(enemy.id, xpForVictory(enemy))
-    selectSpawn(null)
-    navigate('/victory')
+  const play = (index: number) => {
+    if (state.status !== 'ongoing') return
+    const next = playTurn(state, index)
+    setState(next)
+    if (next.status === 'won') {
+      // The win is recorded the moment the final blow lands, so leaving never loses the loaf.
+      onWon?.()
+      const store = useGameStore.getState()
+      if (!store.basket.includes(enemy.id)) {
+        store.recordVictory(enemy.id, xpForVictory(enemy))
+        setIssuedCode(true)
+      }
+      store.markSpawnClaimed(spawn.id)
+    }
   }
   const leave = () => {
+    onLeave?.()
     endBattle()
     selectSpawn(null)
     navigate('/')
   }
-  const retry = () => dispatch({ type: 'reset' })
+  const retry = () => setState(createBattle(player, enemy))
 
   return (
     <main className="page battle" data-testid="battle-page">
@@ -77,7 +82,7 @@ export default function BattleArena({ spawn, enemy, player }: Props) {
       <FighterCard fighter={state.player} side="player" />
 
       <div className="battle__log" role="log" aria-live="polite" data-testid="battle-log">
-        {lastLines.map((l, i) => (
+        {state.log.slice(-2).map((l, i) => (
           <div key={`${state.log.length}-${i}`}><LogLine text={l} /></div>
         ))}
       </div>
@@ -88,7 +93,7 @@ export default function BattleArena({ spawn, enemy, player }: Props) {
             <button
               key={m.name}
               className={`move${i === 0 ? ' move--primary' : ''}`}
-              onClick={() => dispatch({ type: 'move', index: i })}
+              onClick={() => play(i)}
             >
               <strong>{m.name}</strong>
               <small>{m.description}</small>
@@ -100,7 +105,14 @@ export default function BattleArena({ spawn, enemy, player }: Props) {
       {state.status === 'won' && (
         <div className="battle__end" data-testid="battle-won">
           <p>You beat the {enemy.name}!</p>
-          <button className="btn" onClick={claim}>Claim your loaf</button>
+          {issuedCode ? (
+            <button className="btn" onClick={() => navigate('/victory')}>Show my claim code</button>
+          ) : (
+            <>
+              <p className="battle__note">You already own this bread, so no new code or XP.</p>
+              <button className="btn" onClick={leave}>Back to the hunt</button>
+            </>
+          )}
         </div>
       )}
       {state.status === 'lost' && (

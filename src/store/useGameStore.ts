@@ -14,6 +14,8 @@ export interface GameState {
   activeBattle: ActiveBattle | null
   lastVictory: Victory | null
   selectedSpawnId: string | null
+  /** Spawns already won and claimed; they cannot be fought again. */
+  claimedSpawnIds: string[]
 
   addToBasket: (breadId: string) => void
   addXp: (amount: number) => void
@@ -24,6 +26,7 @@ export interface GameState {
   /** Records a win: issues a code, adds the bread and XP. Returns the victory. */
   recordVictory: (breadId: string, xp: number, now?: number, rand?: () => number) => Victory
   redeemVictory: () => void
+  markSpawnClaimed: (spawnId: string) => void
   /** Seeds the basket with the six breads shown in the basket mockup (demo helper). */
   seedDemoBasket: () => void
   reset: () => void
@@ -43,6 +46,7 @@ const initial = {
   activeBattle: null,
   lastVictory: null,
   selectedSpawnId: null,
+  claimedSpawnIds: [] as string[],
 }
 
 export function generateCode(rand: () => number = Math.random): string {
@@ -90,6 +94,8 @@ export const useGameStore = create<GameState>()(
       },
       redeemVictory: () =>
         set((s) => (s.lastVictory ? { lastVictory: { ...s.lastVictory, redeemed: true } } : s)),
+      markSpawnClaimed: (spawnId) =>
+        set((s) => (s.claimedSpawnIds.includes(spawnId) ? s : { claimedSpawnIds: [...s.claimedSpawnIds, spawnId] })),
       seedDemoBasket: () =>
         set((s) => ({ basket: [...new Set([...s.basket, ...DEMO_BASKET_IDS])] })),
       reset: () => set({ ...initial }),
@@ -102,6 +108,7 @@ export const useGameStore = create<GameState>()(
         xp: s.xp,
         isPremium: s.isPremium,
         lastVictory: s.lastVictory,
+        claimedSpawnIds: s.claimedSpawnIds,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<GameState>

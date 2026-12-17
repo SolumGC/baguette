@@ -6,6 +6,7 @@ import BattlePage from './BattlePage'
 import VictoryPage from './VictoryPage'
 import { useGameStore } from '../store'
 import { formatCountdown } from '../features/battle/helpers'
+import { LogLine } from '../features/battle/BattleArena'
 
 function renderApp(path = '/battle') {
   return render(
@@ -49,7 +50,7 @@ describe('BattlePage', () => {
     useGameStore.getState().selectSpawn('s6')
     renderApp()
     expect(screen.getByText(/premium dough/i)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: /see premium/i }))
+    await userEvent.click(screen.getByRole('link', { name: /see premium/i }))
     expect(screen.getByTestId('premium-page')).toBeInTheDocument()
   })
 
@@ -65,10 +66,10 @@ describe('BattlePage', () => {
     renderApp()
     await userEvent.click(screen.getByRole('button', { name: /crust slam/i }))
     expect(useGameStore.getState().lastVictory).toBeNull()
-    expect(screen.queryByRole('button', { name: /claim your loaf/i })).toBeNull()
+    expect(screen.queryByTestId('battle-won')).toBeNull()
   })
 
-  it('winning lets you claim: records victory once and shows the QR page', async () => {
+  it('winning records the victory immediately (leaving loses nothing) and marks the spawn claimed', async () => {
     useGameStore.getState().selectSpawn('s5') // Bap, Soft: Crust Slam is super effective
     vi.spyOn(Math, 'random').mockReturnValue(0.5)
     renderApp()
@@ -76,15 +77,53 @@ describe('BattlePage', () => {
       await userEvent.click(screen.getByRole('button', { name: /crust slam/i }))
     }
     vi.restoreAllMocks()
-    await userEvent.click(screen.getByRole('button', { name: /claim your loaf/i }))
     const s = useGameStore.getState()
     expect(s.lastVictory?.breadId).toBe('bap')
     expect(s.lastVictory?.xp).toBe(40)
     expect(s.basket).toContain('bap')
-    expect(s.selectedSpawnId).toBeNull()
-    expect(s.activeBattle).toBeNull()
+    expect(s.claimedSpawnIds).toContain('s5')
+    // arena stays open on the win panel
+    expect(screen.getByTestId('battle-won')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /show my claim code/i }))
     expect(await screen.findByText(/You beat the Bap!/)).toBeInTheDocument()
     expect(screen.getByTestId('victory-code')).toHaveTextContent(/^BGT-[A-Z0-9]{4}$/)
+    expect(useGameStore.getState().xp).toBe(40)
+  })
+
+  it('a claimed spawn cannot be fought again; Quick battle still works but gives no second code', async () => {
+    useGameStore.getState().recordVictory('rustic-sourdough', 120)
+    useGameStore.getState().markSpawnClaimed('s1')
+    useGameStore.getState().selectSpawn('s1')
+    renderApp()
+    expect(screen.getByText(/already claimed/i)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /crust slam/i })).toBeNull()
+    const code = useGameStore.getState().lastVictory?.code
+    vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    await userEvent.click(screen.getByRole('button', { name: /quick battle/i }))
+    for (let i = 0; i < 20 && !screen.queryByTestId('battle-won'); i++) {
+      await userEvent.click(screen.getAllByRole('button', { name: /crust slam/i })[0])
+    }
+    vi.restoreAllMocks()
+    expect(screen.getByText(/already own this bread/i)).toBeInTheDocument()
+    expect(useGameStore.getState().lastVictory?.code).toBe(code)
+    expect(useGameStore.getState().xp).toBe(120)
+  })
+
+  it('a selected spawn wins over a stale activeBattle', () => {
+    useGameStore.getState().startBattle({ spawnId: 's1', breadId: 'rustic-sourdough' })
+    useGameStore.getState().selectSpawn('s3')
+    renderApp()
+    expect(screen.getByTestId('enemy-card')).toHaveTextContent('Ficelle')
+    expect(useGameStore.getState().activeBattle?.spawnId).toBe('s3')
+  })
+
+  it('leaving by the back arrow clears the selection and returns to the hunt', async () => {
+    useGameStore.getState().selectSpawn('s1')
+    renderApp()
+    await userEvent.click(screen.getByRole('button', { name: /back to the hunt/i }))
+    expect(screen.getByTestId('hunt-page')).toBeInTheDocument()
+    expect(useGameStore.getState().selectedSpawnId).toBeNull()
+    expect(useGameStore.getState().lastVictory).toBeNull()
   })
 
   it('losing issues no code and offers retry', async () => {
@@ -144,7 +183,17 @@ describe('VictoryPage', () => {
   })
 })
 
+describe('LogLine', () => {
+  it('highlights the move name', () => {
+    render(<LogLine text="Le Baguette used Crust Slam. It's super crumbly! (-40 HP)" />)
+    expect(screen.getByText('Crust Slam').tagName).toBe('B')
+  })
+})
+
 describe('formatCountdown', () => {
+  it('rounds up partial seconds', () => {
+    expect(formatCountdown(100)).toBe('00:01')
+  })
   it('formats mm:ss and clamps at zero', () => {
     expect(formatCountdown(15 * 60 * 1000)).toBe('15:00')
     expect(formatCountdown(898_000)).toBe('14:58')

@@ -110,6 +110,28 @@ describe('playTurn', () => {
     expect(after.player.guardTurns).toBe(0)
   })
 
+  it('enemy guard halves two consecutive player attacks, then wears off', () => {
+    let s = fresh('le-baguette', 'bloomer')
+    s = { ...s, enemy: { ...s.enemy, hp: 500, maxHp: 500, guardTurns: 2 } }
+    const plain = playTurn({ ...s, enemy: { ...s.enemy, guardTurns: 0 } }, 0, mid)
+    const dmgPlain = 500 - plain.enemy.hp
+    const r1 = playTurn(s, 0, mid)
+    expect(500 - r1.enemy.hp).toBe(Math.round(dmgPlain / 2))
+    expect(r1.enemy.guardTurns).toBe(1)
+    const r2 = playTurn(r1, 0, mid)
+    expect(r2.enemy.guardTurns).toBe(0)
+    expect(r1.enemy.hp - r2.enemy.hp).toBe(Math.round(dmgPlain / 2))
+    const r3 = playTurn(r2, 0, mid)
+    expect(r2.enemy.hp - r3.enemy.hp).toBe(dmgPlain)
+  })
+
+  it('player Butter Shield (2) halves two enemy attacks', () => {
+    const r1 = playTurn(fresh('le-baguette', 'ficelle'), 3, mid)
+    expect(r1.player.guardTurns).toBe(1)
+    const r2 = playTurn(r1, 1, mid)
+    expect(r2.player.guardTurns).toBe(0)
+  })
+
   it('aoe hits and logs', () => {
     const next = playTurn(fresh('le-baguette', 'bloomer'), 2, mid)
     expect(next.enemy.hp).toBeLessThan(70)
@@ -167,6 +189,9 @@ describe('chooseEnemyMove', () => {
 describe('helpers', () => {
   it('xpForVictory gives 120 for Lv12', () => {
     expect(xpForVictory(getBread('rustic-sourdough'))).toBe(120)
+  })
+  it('pickFighter rejects an empty list', () => {
+    expect(() => pickFighter([])).toThrow()
   })
   it('pickFighter chooses the highest level', () => {
     expect(pickFighter([getBread('bap'), getBread('le-baguette'), getBread('bloomer')]).id).toBe('le-baguette')

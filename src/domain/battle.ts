@@ -14,7 +14,7 @@ export interface Fighter {
   moves: Move[]
   /** Attack stages gained from boosts (each stage is +50% damage). */
   atkStage: number
-  /** Enemy attacks still halved by Butter Shield and friends. */
+  /** Incoming attacks still halved by Butter Shield and friends; each attack or aoe aimed at this fighter uses one up. */
   guardTurns: number
 }
 
@@ -70,7 +70,7 @@ export function xpForVictory(enemy: Pick<Bread, 'level'>): number {
   return enemy.level * XP_PER_ENEMY_LEVEL
 }
 
-/** Damage a move would do (before the random spread is applied by rng). Exposed for the UI and tests. */
+/** Damage (at least 1) of `move`, including attack boost, type effectiveness, guard and a +-10% random spread. */
 export function computeDamage(attacker: Fighter, defender: Fighter, move: Move, rng: Rng): number {
   const eff = typeEffectiveness(move.type ?? attacker.type, defender.type)
   const boost = 1 + 0.5 * attacker.atkStage
@@ -124,7 +124,7 @@ function applyMove(attacker: Fighter, defender: Fighter, move: Move, rng: Rng) {
   } else {
     const dmg = Math.min(d.hp, computeDamage(a, d, move, rng))
     const eff = typeEffectiveness(move.type ?? a.type, d.type)
-    d = { ...d, hp: d.hp - dmg }
+    d = { ...d, hp: d.hp - dmg, guardTurns: Math.max(0, d.guardTurns - 1) }
     const verb = move.kind === 'aoe' ? ' Crumbs fly everywhere!' : ''
     log.push(`${a.name} used ${move.name}.${verb}${effectivenessText(eff)} (-${dmg} HP)`)
   }
@@ -155,10 +155,6 @@ export function playTurn(state: BattleState, moveIndex: number, rng: Rng = Math.
     log.push(...second.log)
   }
 
-  // Guard wears off at the end of each round.
-  player = { ...player, guardTurns: Math.max(0, player.guardTurns - 1) }
-  enemy = { ...enemy, guardTurns: Math.max(0, enemy.guardTurns - 1) }
-
   let status: BattleStatus = 'ongoing'
   if (enemy.hp <= 0) {
     status = 'won'
@@ -170,7 +166,8 @@ export function playTurn(state: BattleState, moveIndex: number, rng: Rng = Math.
   return { player, enemy, turn: status === 'ongoing' ? state.turn + 1 : state.turn, status, log }
 }
 
-/** Best owned, unlocked fighter by level then HP; falls back to the first bread given. */
+/** Highest-level bread (then highest HP) of a non-empty list. The caller filters out locked breads. */
 export function pickFighter(owned: Bread[]): Bread {
+  if (owned.length === 0) throw new Error('pickFighter needs at least one bread')
   return [...owned].sort((x, y) => y.level - x.level || y.maxHp - x.maxHp)[0]
 }
