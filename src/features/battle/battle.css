@@ -1,0 +1,45 @@
+.battle { display: flex; flex-direction: column; gap: 10px; color: #fff; min-height: 100%; }
+.battle__header { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.battle__back { width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--navy-2, #26263f); color: #fff; font-size: 24px; cursor: pointer; }
+.battle__title { flex: 1; text-align: center; opacity: .85; }
+.battle__turn { color: var(--amber); font-weight: 700; }
+
+.fighter-card { background: var(--navy-2, #26263f); border-radius: 14px; padding: 12px 14px; width: 78%; }
+.fighter-card--player { align-self: flex-end; }
+.fighter-card__row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.fighter-card__lv { opacity: .8; }
+.fighter-card__meta { font-size: 12px; opacity: .8; margin-top: 6px; }
+.chip { color: var(--amber); font-weight: 700; }
+.hp-bar { height: 8px; border-radius: 4px; background: #3a3a55; overflow: hidden; }
+.hp-bar__fill { height: 100%; transition: width .4s ease; }
+.hp-bar__fill--enemy { background: var(--hp-red, #ff6b6b); }
+.hp-bar__fill--player { background: var(--hp-green, #4cd6a0); }
+
+.battle__stage { position: relative; height: 200px; }
+.battle__enemy { position: absolute; right: 8px; top: 0; }
+.battle__player { position: absolute; left: 0; bottom: 0; }
+.is-fainted { opacity: .25; transform: rotate(20deg); transition: all .5s; }
+
+.sprite { position: relative; background: #e0902f; box-shadow: inset 0 6px 0 #f2b24f; display: flex; align-items: center; justify-content: space-evenly; }
+.sprite--crusty, .sprite--soft { width: 130px; height: 90px; border-radius: 50%; }
+.sprite--long { width: 220px; height: 58px; border-radius: 30px; transform: rotate(-12deg); }
+.sprite--long.sprite--flip { transform: rotate(-12deg); }
+.sprite__score { width: 8px; height: 34px; background: #ffd991; border-radius: 4px; transform: rotate(-20deg); }
+.sprite--crusty .sprite__score, .sprite--soft .sprite__score { transform: rotate(45deg); }
+.sprite__shadow { position: absolute; left: -8%; right: -8%; bottom: -14px; height: 18px; border-radius: 50%; background: rgba(0,0,0,.25); z-index: -1; }
+
+.battle__log { background: var(--navy-2, #26263f); border-radius: 12px; padding: 12px 14px; font-size: 15px; min-height: 64px; }
+.log-move { color: var(--amber); }
+
+.battle__moves { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.move { text-align: left; background: transparent; color: #fff; border: 1px solid var(--navy-3, #3a3a55); border-radius: 14px; padding: 12px 14px; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+.move small { opacity: .7; }
+.move--primary { background: var(--amber); color: var(--ink, #1a1a2e); border-color: var(--amber); }
+.move:active { transform: scale(.98); }
+
+.battle__end { display: flex; flex-direction: column; gap: 10px; text-align: center; background: var(--navy-2, #26263f); border-radius: 14px; padding: 16px; }
+.battle__end p { margin: 0; font-weight: 700; }
+
+.battle-empty { text-align: center; color: #fff; display: flex; flex-direction: column; gap: 14px; align-items: center; padding-top: 60px; }
+.battle-empty h1 { font-size: 22px; margin: 0; }
+.battle-empty p { margin: 0; opacity: .8; max-width: 280px; }
