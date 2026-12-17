@@ -22,10 +22,18 @@ export interface GameState {
   startBattle: (battle: ActiveBattle) => void
   endBattle: () => void
   /** Records a win: issues a code, adds the bread and XP. Returns the victory. */
-  recordVictory: (breadId: string, xp: number, now?: number) => Victory
+  recordVictory: (breadId: string, xp: number, now?: number, rand?: () => number) => Victory
   redeemVictory: () => void
+  /** Seeds the basket with the six breads shown in the basket mockup (demo helper). */
+  seedDemoBasket: () => void
   reset: () => void
 }
+
+export const DEMO_BASKET_IDS = [
+  'le-baguette', 'rustic-sourdough', 'bloomer', 'ficelle', 'cottage-loaf', 'bap',
+]
+
+export const levelForXp = (xp: number) => 1 + Math.floor(xp / XP_PER_LEVEL)
 
 const initial = {
   basket: [STARTER_BREAD_ID],
@@ -46,47 +54,60 @@ export function generateCode(rand: () => number = Math.random): string {
 
 export const useGameStore = create<GameState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       ...initial,
       addToBasket: (breadId) =>
         set((s) => (s.basket.includes(breadId) ? s : { basket: [...s.basket, breadId] })),
       addXp: (amount) =>
         set((s) => {
           const xp = s.xp + amount
-          return { xp, level: 1 + Math.floor(xp / XP_PER_LEVEL) }
+          return { xp, level: levelForXp(xp) }
         }),
       setPremium: (value) => set({ isPremium: value }),
       selectSpawn: (spawnId) => set({ selectedSpawnId: spawnId }),
       startBattle: (battle) => set({ activeBattle: battle }),
       endBattle: () => set({ activeBattle: null }),
-      recordVictory: (breadId, xp, now = Date.now()) => {
+      // Callers must gate premium breads (see isBreadLocked); the store does not enforce it.
+      recordVictory: (breadId, xp, now = Date.now(), rand = Math.random) => {
         const victory: Victory = {
-          code: generateCode(),
+          code: generateCode(rand),
           breadId,
           xp,
           expiresAt: now + VICTORY_TTL_MS,
           redeemed: false,
         }
-        get().addToBasket(breadId)
-        get().addXp(xp)
-        set({ lastVictory: victory, activeBattle: null })
+        set((s) => {
+          const newXp = s.xp + xp
+          return {
+            basket: s.basket.includes(breadId) ? s.basket : [...s.basket, breadId],
+            xp: newXp,
+            level: levelForXp(newXp),
+            lastVictory: victory,
+            activeBattle: null,
+          }
+        })
         return victory
       },
       redeemVictory: () =>
         set((s) => (s.lastVictory ? { lastVictory: { ...s.lastVictory, redeemed: true } } : s)),
+      seedDemoBasket: () =>
+        set((s) => ({ basket: [...new Set([...s.basket, ...DEMO_BASKET_IDS])] })),
       reset: () => set({ ...initial }),
     }),
     {
       name: 'bagute-store',
+      // activeBattle/selectedSpawnId are session-only: no engine state is persisted to resume a battle.
       partialize: (s) => ({
         basket: s.basket,
         xp: s.xp,
-        level: s.level,
         isPremium: s.isPremium,
-        activeBattle: s.activeBattle,
         lastVictory: s.lastVictory,
-        selectedSpawnId: s.selectedSpawnId,
       }),
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<GameState>
+        const merged = { ...current, ...p }
+        return { ...merged, level: levelForXp(merged.xp) }
+      },
     },
   ),
 )

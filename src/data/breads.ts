@@ -4,6 +4,7 @@ import { MOVES as M } from './moves'
 type MoveSet = [Move, Move, Move, Move]
 
 const crustyMoves: MoveSet = [M.crustSlam, M.yeastRise, M.crumbShower, M.butterShield]
+const baguetteMoves: MoveSet = [M.crustSlam, M.yeastRise, M.crumbShower, M.butterShield]
 const longMoves: MoveSet = [M.longJab, M.crustSlam, M.yeastRise, M.butterShield]
 const softMoves: MoveSet = [M.softBounce, M.crumbShower, M.proofing, M.butterShield]
 const premiumMoves: MoveSet = [M.crustSlam, M.seedBarrage, M.proofing, M.goldenGlaze]
@@ -16,7 +17,7 @@ function bread(
 }
 
 export const BREADS: Bread[] = [
-  bread('le-baguette', 'Le Baguette', 'Long', 'Rare', 14, 94, 250, longMoves),
+  bread('le-baguette', 'Le Baguette', 'Long', 'Rare', 14, 94, 250, baguetteMoves),
   bread('rustic-sourdough', 'Rustic Sourdough', 'Crusty', 'Rare', 12, 90, 800, crustyMoves),
   bread('bloomer', 'Bloomer', 'Crusty', 'Common', 9, 70, 800, crustyMoves),
   bread('ficelle', 'Ficelle', 'Long', 'Common', 7, 55, 120, longMoves),
@@ -43,5 +44,5 @@ export function getBread(id: string): Bread {
 /** Bread the player always starts with. */
 export const STARTER_BREAD_ID = 'le-baguette'
 
-/** Total breads shown in "N of M breads found" (mockup shows a bigger fictional pokedex; we use the catalogue). */
+/** Denominator for "N of M breads found". */
 export const TOTAL_BREADS = BREADS.length

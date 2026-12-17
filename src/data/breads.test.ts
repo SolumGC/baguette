@@ -1,5 +1,5 @@
 import { BREADS, BREAD_BY_ID, getBread, STARTER_BREAD_ID } from './breads'
-import { SPAWNS } from './spawns'
+import { DEFAULT_CENTRE, SPAWNS } from './spawns'
 
 describe('bread catalogue', () => {
   it('has at least 12 breads and 5 premium', () => {
@@ -28,5 +28,17 @@ describe('bread catalogue', () => {
     for (const s of SPAWNS) expect(BREAD_BY_ID[s.breadId]).toBeDefined()
     expect(SPAWNS.some((s) => BREAD_BY_ID[s.breadId].premium)).toBe(true)
     expect(SPAWNS.some((s) => !BREAD_BY_ID[s.breadId].premium)).toBe(true)
+  })
+  it('Le Baguette matches the battle mockup moves', () => {
+    expect(BREAD_BY_ID['le-baguette'].moves.map((m) => m.name)).toEqual(
+      ['Crust Slam', 'Yeast Rise', 'Crumb Shower', 'Butter Shield'])
+  })
+  it('every move kind is covered across the catalogue and spawns are near the centre', () => {
+    const kinds = new Set(BREADS.flatMap((b) => b.moves.map((m) => m.kind)))
+    expect(kinds).toEqual(new Set(['attack', 'boost', 'guard', 'aoe']))
+    for (const s of SPAWNS) {
+      expect(Math.abs(s.lat - DEFAULT_CENTRE.lat)).toBeLessThan(0.02)
+      expect(Math.abs(s.lng - DEFAULT_CENTRE.lng)).toBeLessThan(0.02)
+    }
   })
 })

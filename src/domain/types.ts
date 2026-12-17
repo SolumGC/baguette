@@ -5,10 +5,10 @@ export type MoveKind = 'attack' | 'boost' | 'guard' | 'aoe'
 export interface Move {
   name: string
   kind: MoveKind
-  /** Attack power; boost/guard moves use 0 or the effect size. */
+  /** Attack damage power; for boost it is the attack stages gained, for guard the number of turns. */
   power: number
   description: string
-  /** Optional type used for effectiveness (defaults to the user's bread type). */
+  /** Optional move type for type effectiveness. */
   type?: BreadType
 }
 

@@ -7,13 +7,16 @@ describe('App shell', () => {
   it('renders the tab bar and navigates between tabs', async () => {
     render(<MemoryRouter><App /></MemoryRouter>)
     expect(screen.getByTestId('hunt-page')).toBeInTheDocument()
-    for (const [tab, id] of [['Battle', 'battle-page'], ['Slice', 'slice-page'], ['Basket', 'basket-page']]) {
-      await userEvent.click(screen.getByRole('link', { name: new RegExp(tab) }))
+    const tabs = [['Battle', 'battle-page'], ['Slice', 'slice-page'], ['Basket', 'basket-page']] as const
+    for (const [tab, id] of tabs) {
+      const link = screen.getByRole('link', { name: new RegExp(tab) })
+      await userEvent.click(link)
       expect(screen.getByTestId(id)).toBeInTheDocument()
+      expect(link).toHaveClass('tab--active')
     }
   })
-  it('routes /victory and /premium', () => {
-    render(<MemoryRouter initialEntries={['/premium']}><App /></MemoryRouter>)
-    expect(screen.getByTestId('premium-page')).toBeInTheDocument()
+  it.each([['/premium', 'premium-page'], ['/victory', 'victory-page']])('routes %s', (path, id) => {
+    render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>)
+    expect(screen.getByTestId(id)).toBeInTheDocument()
   })
 })
